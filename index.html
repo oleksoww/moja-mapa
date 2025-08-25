@@ -3,101 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Moja Piękna Mapa</title>
+  <title>Seekly Map</title>
   <!-- Leaflet core -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Leaflet Control Geocoder (Nominatim by default) -->
+  <!-- Leaflet Control Geocoder -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.css" />
   <script src="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.js"></script>
 
-  <!-- MarkerCluster for nice clustering of many POIs -->
+  <!-- MarkerCluster -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-  <!-- Locate control (optional – geolokalizacja użytkownika) -->
+  <!-- Locate control -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol@0.78.0/dist/L.Control.Locate.min.css" />
   <script src="https://unpkg.com/leaflet.locatecontrol@0.78.0/dist/L.Control.Locate.min.js"></script>
 
   <style>
-    :root {
-      --bg: #0b1020;
-      --panel: #121933cc; /* translucent */
-      --panel-solid: #121933; /* solid */
-      --text: #e7e9ff;
-      --muted: #aeb6d9;
-      --accent: #7c5cff;
-      --accent-2: #2bd4bd;
-      --border: #243055;
-    }
-
-    * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
-    body { background: radial-gradient(1200px 800px at 10% 10%, #0f1738, var(--bg)); color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    body { background: #0b1020; color: #e7e9ff; font-family: Inter, system-ui, sans-serif; }
 
-    /* Header bar */
-    .app-header {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-      z-index: 1000;
-      display: flex; align-items: center; gap: 10px;
-      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(43,212,189,.95));
-      color: #0a0d1a; border-radius: 18px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
-    }
+    .app-header { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #7c5cff, #2bd4bd); color: #0a0d1a; border-radius: 18px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
     .brand { font-weight: 800; letter-spacing: .3px; }
-    .tag { opacity: .8; font-weight: 600; font-size: 12px; padding: 4px 8px; background: rgba(255,255,255,.55); border-radius: 999px; }
 
-    /* Side panel */
-    .panel {
-      position: fixed; right: 14px; top: 72px; z-index: 999; width: min(360px, 92vw);
-      background: var(--panel); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.2);
-    }
-    .panel h3 { margin: 6px 4px 10px; font-size: 16px; color: var(--text); }
+    .panel { position: fixed; right: 14px; top: 72px; z-index: 999; width: min(360px, 92vw); background: rgba(18,25,51,.8); backdrop-filter: blur(8px); border: 1px solid #243055; border-radius: 16px; padding: 12px; }
+    .panel h3 { margin: 6px 4px 10px; font-size: 16px; }
     .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 10px; }
 
-    input[type="text"], select, button {
-      appearance: none; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: #0f1530; color: var(--text);
-      outline: none; transition: border .15s ease, transform .05s ease;
-    }
-    input::placeholder { color: var(--muted); }
+    input[type="text"], select, button { appearance: none; border: 1px solid #243055; border-radius: 12px; padding: 10px 12px; background: #0f1530; color: #e7e9ff; outline: none; transition: border .15s ease, transform .05s ease; }
+    input::placeholder { color: #aeb6d9; }
     button { cursor: pointer; font-weight: 600; }
     button:hover { transform: translateY(-1px); }
 
-    .hint { font-size: 12px; color: var(--muted); margin: 2px 4px 8px; }
-
-    /* Map container */
     #map { position: absolute; inset: 0; }
 
-    /* Leaflet UI tweaks for dark theme */
     .leaflet-control { border-radius: 10px !important; overflow: hidden; }
-    .leaflet-bar a, .leaflet-bar a:hover { background: #101737; color: var(--text); border-bottom-color: #1a2550; }
+    .leaflet-bar a, .leaflet-bar a:hover { background: #101737; color: #e7e9ff; border-bottom-color: #1a2550; }
     .leaflet-bar a:hover { filter: brightness(1.2); }
-    .leaflet-control-geocoder-form input { background: #0f1530; color: var(--text); border: 1px solid var(--border); }
-    .leaflet-popup-content-wrapper { background: #0f1530; color: var(--text); border: 1px solid var(--border); border-radius: 12px; }
-    .leaflet-popup-tip { background: #0f1530; border: 1px solid var(--border); }
-    .leaflet-control-zoom a { color: #fff; }
+    .leaflet-control-geocoder-form input { background: #0f1530; color: #e7e9ff; border: 1px solid #243055; }
+    .leaflet-popup-content-wrapper { background: #0f1530; color: #e7e9ff; border: 1px solid #243055; border-radius: 12px; }
+    .leaflet-popup-tip { background: #0f1530; border: 1px solid #243055; }
 
-    .legend {
-      position: fixed; left: 14px; bottom: 14px; z-index: 999; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: 12px; backdrop-filter: blur(8px);
-    }
+    .legend { position: fixed; left: 14px; bottom: 14px; z-index: 999; background: rgba(18,25,51,.8); border: 1px solid #243055; border-radius: 12px; padding: 10px 12px; color: #aeb6d9; font-size: 12px; backdrop-filter: blur(8px); }
   </style>
 </head>
 <body>
   <div class="app-header">
-    <div class="brand">🌍 Moja Piękna Mapa</div>
-    <div class="tag">GitHub Pages</div>
+    <div class="brand">Seekly Map</div>
   </div>
 
-  <div id="map" role="application" aria-label="interaktywna mapa"></div>
+  <div id="map"></div>
 
-  <aside class="panel" aria-label="panel wyszukiwania">
+  <aside class="panel">
     <h3>Wyszukiwanie</h3>
-    <div class="hint">Szukaj miast, ulic i adresów w polu geokodera (prawy górny róg mapy). Poniżej – wyszukiwarka sklepów w aktualnym widoku.</div>
-
     <div class="row-3">
       <select id="shopCategory">
         <option value="supermarket">Supermarkety</option>
@@ -107,202 +68,76 @@
         <option value="electronics">Elektronika</option>
         <option value="clothes">Odzież</option>
         <option value="mall">Centra handlowe</option>
-        <option value="car">Motoryzacyjne</option>
-        <option value="furniture">Meble</option>
-        <option value="butcher">Mięsne</option>
-        <option value="greengrocer">Warzywniaki</option>
       </select>
-      <input id="keyword" type="text" placeholder="Słowo kluczowe (opcjonalnie)" />
-      <button id="btnSearch">Szukaj w widoku</button>
+      <input id="keyword" type="text" placeholder="Słowo kluczowe" />
+      <button id="btnSearch">Szukaj</button>
     </div>
     <div class="row">
       <button id="btnClear">Wyczyść wyniki</button>
-      <button id="btnHome" title="Powiększ na Polskę">Domyślny widok</button>
+      <button id="btnHome">Domyślny widok</button>
     </div>
     <div class="hint" id="status">Gotowe.</div>
   </aside>
 
-  <div class="legend">🧭 Podpowiedź: kliknij na mapę, aby dodać własny punkt. Przeciągnij znacznik, edytuj opis w okienku.</div>
+  <div class="legend">🧭 Kliknij na mapę, aby dodać własny punkt.</div>
 
   <script>
-    // ======== Inicjalizacja mapy ========
-    const map = L.map('map', {
-      minZoom: 2,
-      worldCopyJump: true,
-      zoomControl: false,
-    }).setView([52.0, 19.0], 6); // Polska jako start
+    const map = L.map('map').setView([52.0, 19.0], 6);
 
-    // Eleganckie kafelki CARTO Voyager (darmowe)
-    const isRetina = L.Browser.retina ? '@2x' : '';
-    const cartoVoyager = L.tileLayer(
-      `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}${isRetina}.png`,
-      {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> & <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
-        maxZoom: 20
-      }
-    ).addTo(map);
+    const cartoVoyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OSM & CARTO', subdomains: 'abcd', maxZoom: 20
+    }).addTo(map);
 
-    // Własny zoom w lewym górnym rogu (domyślny jest top-left) – zostawiamy, ale przenosimy geocoder na top-right
     L.control.zoom({ position: 'topleft' }).addTo(map);
+    L.control.locate({ position: 'topleft', flyTo: true }).addTo(map);
 
-    // Geolokalizacja – przycisk "Pokaż moją pozycję"
-    L.control.locate({
-      position: 'topleft',
-      flyTo: true,
-      strings: { title: 'Pokaż moją pozycję' }
+    const geocoder = L.Control.geocoder({ defaultMarkGeocode: false, collapsed: false, placeholder: 'Szukaj...' }).on('markgeocode', e => {
+      map.setView(e.geocode.center, 16);
     }).addTo(map);
 
-    // ======== Geocoder (ulice, miasta, kraje) ========
-    const geocoder = L.Control.geocoder({
-      defaultMarkGeocode: false,
-      collapsed: false,
-      placeholder: 'Szukaj miast, ulic, krajów…',
-      geocoder: L.Control.Geocoder.nominatim({
-        geocodingQueryParams: { countrycodes: 'pl', addressdetails: 1 }, // preferencja PL (działa globalnie, ale boostuje PL)
-      })
-    })
-    .on('markgeocode', function(e) {
-      const bbox = e.geocode.bbox;
-      const bounds = L.latLngBounds(bbox.getSouthEast(), bbox.getNorthWest());
-      map.fitBounds(bounds.pad(0.2));
-      L.marker(e.geocode.center, { icon: defaultIcon })
-        .addTo(userLayer)
-        .bindPopup(`<b>${escapeHtml(e.geocode.name)}</b>`)
-        .openPopup();
-    })
-    .addTo(map);
+    const clusterLayer = L.markerClusterGroup().addTo(map);
 
-    // ======== Warstwa użytkownika i klastry ========
-    const userLayer = L.layerGroup().addTo(map);
-    const clusterLayer = L.markerClusterGroup({
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false,
-      maxClusterRadius: 50,
-    }).addTo(map);
-
-    // Niestandardowa ikona
-    const defaultIcon = L.icon({
-      iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-      iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-      iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
-    });
-
-    // ======== Dodawanie własnych punktów kliknięciem ========
-    map.on('click', (e) => {
-      const m = L.marker(e.latlng, { draggable: true, icon: defaultIcon }).addTo(userLayer);
-      m.bindPopup(`<b>Mój punkt</b><br>Lat: ${e.latlng.lat.toFixed(5)}, Lng: ${e.latlng.lng.toFixed(5)}<br><textarea id="note-${Date.now()}" rows="3" style="width: 100%; margin-top:6px; background:#0f1530; color:#fff; border:1px solid #243055; border-radius:8px" placeholder="Notatka"></textarea>`).openPopup();
-    });
-
-    // ======== Wyszukiwarka sklepów (Overpass API) ========
-    const catToOverpass = (cat) => {
-      const map = {
-        supermarket: 'shop=supermarket',
-        convenience: 'shop=convenience',
-        bakery: 'shop=bakery',
-        pharmacy: 'amenity=pharmacy',
-        electronics: 'shop=electronics',
-        clothes: 'shop=clothes',
-        mall: 'shop=mall',
-        car: 'shop=car',
-        furniture: 'shop=furniture',
-        butcher: 'shop=butcher',
-        greengrocer: 'shop=greengrocer',
-      };
-      return map[cat] || 'shop=*';
+    const icons = {
+      supermarket: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/263/263142.png', iconSize: [30,30], iconAnchor: [15,30] }),
+      convenience: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png', iconSize: [30,30], iconAnchor: [15,30] }),
+      bakery: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png', iconSize: [30,30], iconAnchor: [15,30] }),
+      pharmacy: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/2965/2965567.png', iconSize: [30,30], iconAnchor: [15,30] }),
+      electronics: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/2942/2942903.png', iconSize: [30,30], iconAnchor: [15,30] }),
+      clothes: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/124/124010.png', iconSize: [30,30], iconAnchor: [15,30] }),
+      mall: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/149/149060.png', iconSize: [30,30], iconAnchor: [15,30] })
     };
 
-    async function searchShops() {
-      setStatus('Szukam…');
-      const cat = document.getElementById('shopCategory').value;
-      const keyword = document.getElementById('keyword').value.trim();
-      const bounds = map.getBounds();
-      const s = bounds.getSouth();
-      const w = bounds.getWest();
-      const n = bounds.getNorth();
-      const e = bounds.getEast();
+    map.on('click', e => {
+      L.marker(e.latlng, { draggable: true }).addTo(map).bindPopup('Mój punkt');
+    });
 
-      const filter = catToOverpass(cat);
-      const nameFilter = keyword ? ` [~"name"~"${escapeOverpassRegex(keyword)}",i]` : '';
-
-      // Zapytanie: węzły + drogi + relacje (z center) w BBOX
-      const query = `[
-        out:json][timeout:25];
-        (
-          node[${filter}]${nameFilter}(${s},${w},${n},${e});
-          way[${filter}]${nameFilter}(${s},${w},${n},${e});
-          relation[${filter}]${nameFilter}(${s},${w},${n},${e});
-        );
-        out center tags 200;`;
-
-      try {
-        const res = await fetch('https://overpass-api.de/api/interpreter', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-          body: 'data=' + encodeURIComponent(query)
-        });
-        if (!res.ok) throw new Error('Błąd sieci: ' + res.status);
-        const data = await res.json();
-        renderShops(data.elements || []);
-      } catch (err) {
-        console.error(err);
-        alert('Nie udało się pobrać wyników z Overpass API. Spróbuj przybliżyć mapę lub ponowić próbę.');
-        setStatus('Błąd pobierania.');
-      }
-    }
-
-    function renderShops(elements) {
-      clusterLayer.clearLayers();
-      if (!elements.length) {
-        setStatus('Brak wyników w tym widoku.');
-        return;
-      }
-      const markers = [];
-      elements.forEach(el => {
-        const lat = el.lat || el.center?.lat;
-        const lon = el.lon || el.center?.lon;
-        if (lat == null || lon == null) return;
-        const n = el.tags?.name || 'Bez nazwy';
-        const type = el.tags?.shop || el.tags?.amenity || 'POI';
-        const addr = formatAddress(el.tags);
-        const oh = el.tags?.opening_hours ? `<div>⏰ ${escapeHtml(el.tags.opening_hours)}</div>` : '';
-        const web = el.tags?.website ? `<div>🌐 <a href="${escapeAttr(el.tags.website)}" target="_blank" rel="noopener">${truncate(escapeHtml(el.tags.website), 40)}</a></div>` : '';
-        const phone = el.tags?.phone ? `<div>📞 ${escapeHtml(el.tags.phone)}</div>` : '';
-        const popup = `<b>${escapeHtml(n)}</b><div>Typ: ${escapeHtml(type)}</div>${addr}${oh}${phone}${web}`;
-        const m = L.marker([lat, lon], { icon: defaultIcon }).bindPopup(popup);
-        markers.push(m);
-      });
-      const group = L.featureGroup(markers);
-      clusterLayer.addLayers(markers);
-      try { map.fitBounds(group.getBounds().pad(0.2)); } catch(_) {}
-      setStatus(`Znaleziono: ${elements.length}`);
-    }
-
-    function formatAddress(tags = {}) {
-      const parts = [tags['addr:street'], tags['addr:housenumber'], tags['addr:city']].filter(Boolean);
-      return parts.length ? `<div>📍 ${parts.map(escapeHtml).join(' ')}</div>` : '';
-    }
-
-    // ======== UI Handlers ========
     const btnSearch = document.getElementById('btnSearch');
     const btnClear = document.getElementById('btnClear');
     const btnHome = document.getElementById('btnHome');
 
-    btnSearch.addEventListener('click', searchShops);
-    btnClear.addEventListener('click', () => { clusterLayer.clearLayers(); setStatus('Wyczyszczono.'); });
+    btnSearch.addEventListener('click', async () => {
+      clusterLayer.clearLayers();
+      const cat = document.getElementById('shopCategory').value;
+      const keyword = document.getElementById('keyword').value;
+      const bounds = map.getBounds();
+      const s = bounds.getSouth(), w = bounds.getWest(), n = bounds.getNorth(), e = bounds.getEast();
+      const query = `[
+        out:json][timeout:25];
+        (
+          node[shop=${cat}]( ${s},${w},${n},${e} );
+        ); out center;`;
+      const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+      const data = await res.json();
+      data.elements.forEach(el => {
+        const lat = el.lat, lon = el.lon;
+        const name = el.tags?.name || 'Bez nazwy';
+        L.marker([lat, lon], { icon: icons[cat] }).bindPopup(name).addTo(clusterLayer);
+      });
+      document.getElementById('status').textContent = `Znaleziono ${data.elements.length} punktów.`;
+    });
+
+    btnClear.addEventListener('click', () => { clusterLayer.clearLayers(); document.getElementById('status').textContent = 'Wyczyszczono.'; });
     btnHome.addEventListener('click', () => { map.setView([52.0, 19.0], 6); });
-
-    // ======== Helpers ========
-    function setStatus(msg) { document.getElementById('status').textContent = msg; }
-    function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-    function escapeAttr(s) { return String(s).replace(/["<>\s]/g, c => ({'"':'&quot;','<':'&lt;','>':'&gt;',' ':'%20'}[c]||c)); }
-    function truncate(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
-    function escapeOverpassRegex(s) { return s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'); }
-
-    // ======== Info: Ograniczenia i dobre praktyki ========
-    // - Geokoder używa publicznego Nominatim: do hobbystycznych projektów OK, do produkcji ustaw własną instancję lub użyj płatnego API (np. Mapbox Geocoding).
-    // - Overpass API: nie spamuj – filtruj po bieżącym widoku i zachowaj rozsądny zoom (>= 12) dla gęstych miast.
   </script>
 </body>
 </html>
